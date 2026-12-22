@@ -27,3 +27,6 @@ dialog{border:3px solid var(--navy);border-radius:18px;background:var(--cream);c
 .hero .t{border-top:2px solid var(--navy)}.hero .u{border-bottom:2px solid var(--navy)}.hero .l{border-left:2px solid var(--navy)}.hero .r{border-right:2px solid var(--navy)}
 .hero .hop{animation:hop .6s}@keyframes hop{50%{transform:translateY(-12px)}}select{font:inherit;padding:8px}
 @media(prefers-reduced-motion:reduce){.hero .hop{animation:none}}
+#menu{display:none;margin:0;padding:8px;border-radius:12px;line-height:0}
+@media(max-width:700px){header{position:sticky;top:0;z-index:5;flex-wrap:wrap;padding-top:calc(8px + env(safe-area-inset-top))}.brand{font-size:1.7rem}#menu{display:block}
+nav{display:none;width:100%;flex-direction:column;max-height:70vh;overflow:auto}nav.open{display:flex}nav a{border-radius:12px;padding:12px}}
