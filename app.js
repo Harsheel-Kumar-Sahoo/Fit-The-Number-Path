@@ -18,7 +18,7 @@ function puzzle(root,W,zig,pieces,win,H=W){
  const start=()=>{P=shuffle(pieces).map(p=>{let c=norm(p.map(i=>[i%W,i/W|0,target[i]])),r=Math.random()*4|0;for(let k=0;k<r;k++)c=turn(c);return{c,r,at:null}});sel=null;say('Drag a piece to the chart. Tap a piece to turn it. 1 goes bottom-left.');draw()};
  const owner=i=>P.find(p=>p.at&&p.at.some(q=>q[0]==i));
  const good=p=>p.r%4==0&&p.at.every(([j,v])=>target[j]==v);
- const fits=(p,k,i)=>{const[hx,hy]=p.c[k],at=p.c.map(([x,y,v])=>{const X=i%W+x-hx,Y=(i/W|0)+y-hy;return X<0||Y<0||X>=W||Y>=H||(owner(Y*W+X)||p)!=p?null:[Y*W+X,v]});return at.includes(null)?null:at};
+ const fits=(p,k,i)=>{const[hx,hy]=p.c[k],at=p.c.map(([x,y,v])=>{const X=i%W+x-hx,Y=(i/W|0)+y-hy;return X<0||Y<0||X>=W||Y>=H||target[Y*W+X]>pieces.flat().length||(owner(Y*W+X)||p)!=p?null:[Y*W+X,v]});return at.includes(null)?null:at};
  function check(p){draw();if(P.every(q=>q.at&&good(q))){say('You rebuilt the whole number path!');cheer('You rebuilt the whole number path!');win&&win()}else say(good(p)?`The numbers follow the path. ${P.filter(q=>q.at).length} of ${P.length} placed.`:'Orange squares do not follow the path yet. Drag or turn that piece.')}
  function place(p,k,i){const at=fits(p,k,i);if(!at){draw();return say('It does not fit there. Try another square or turn it.')}p.at=at;sel=null;check(p)}
  const spin=(v,r)=>h('span',{textContent:v,style:`transform:rotate(${r*90}deg)`});
@@ -35,7 +35,7 @@ function puzzle(root,W,zig,pieces,win,H=W){
   const end=u=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);if(!ghost)return;ghost.remove();if(u.type=='pointercancel')return draw();const i=under(u);if(i==null){p.at=null;draw()}else place(p,k,i)};
   addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)}
  function draw(){g=h('div',{className:'grid'});g.style.setProperty('--n',W);
-  for(let i=0;i<W*H;i++){const o=owner(i),b=btn('',()=>{if(moved)return moved=false;if(sel)return place(sel,hand,i);o?menu(o):say('Drag a piece here.')});b.dataset.i=i;b.setAttribute('aria-label',`row ${(i/W|0)+1}, column ${i%W+1}`);
+  for(let i=0;i<W*H;i++){const o=owner(i),b=btn('',()=>{if(moved)return moved=false;if(sel)return place(sel,hand,i);o?menu(o):say('Drag a piece here.')});b.dataset.i=i;if(target[i]>pieces.flat().length){b.style.visibility='hidden';b.disabled=true}b.setAttribute('aria-label',`row ${(i/W|0)+1}, column ${i%W+1}`);
    if(o){const k=o.at.findIndex(q=>q[0]==i),v=o.at[k][1];b.append(spin(v,o.r));b.className=target[i]==v&&o.r%4==0?'f drag':'bad drag';b.setAttribute('aria-label','placed '+v);b.onpointerdown=e=>drag(e,o,k);
     const edge=(j,s)=>{if(owner(j)!=o)b.style['border'+s]='3px solid #1F3F52'};edge(i%W?i-1:-1,'Left');edge(i%W<W-1?i+1:-1,'Right');edge(i-W,'Top');edge(i+W,'Bottom')}
    g.append(b)}
@@ -82,18 +82,22 @@ challenge(){
  add('<h2>Partner check</h2><p>Point to any number on your chart. Your partner says the number before and after it.</p><h2>Talk about it</h2>'+['How did the number path help you decide where a piece belonged?','How is the zigzag pattern different from the row-by-row pattern?','How can you use the number pattern when you get stuck?'].map(q=>`<p>${q}</p><textarea aria-label="${q}"></textarea>`).join('')+'<div class="box"><h3>Word bank</h3>pattern, rule, predict, zigzag, row, grid, path, clue</div><a class="btn" href="#try">Make a mini number path</a>')},
 try(q){
  const w=h('div',{className:'stone'});app.append(w);
- if(/^[a-t]{10,100}$/.test(q)&&q.length%5==0){const g={};[...q].forEach((c,i)=>(g[c]??=[]).push(i));add(`<h2>Stepping-stone puzzle</h2><p>Rebuild 1 to ${q.length} in a zigzag from the bottom-left.</p><a class="btn" href="#try">Make my own</a>`,w);const a=h('div');w.append(a);window.game=puzzle(a,5,1,Object.values(g),0,q.length/5);return}
+ const cells=(n,W)=>{const H=Math.ceil(n/W);return[...Array(W*H).keys()].filter(i=>num(i,W,1,H)<=n)};
+ const m=/^([a-t]{10,100})(?:-(\d+))?$/.exec(q||''),mw=+(m?.[2]||5);
+ if(m&&m[1].length%5==0&&mw>=2&&mw<=10){const n=m[1].length,g={},at=cells(n,mw);[...m[1]].forEach((c,k)=>(g[c]??=[]).push(at[k]));add(`<h2>Stepping-stone puzzle</h2><p>Rebuild 1 to ${n} in a zigzag from the bottom-left.</p><a class="btn" href="#try">Make my own</a>`,w);const a=h('div');w.append(a);window.game=puzzle(a,mw,1,Object.values(g),0,Math.ceil(n/mw));return}
  add('<h2>Make a mini number path</h2><p>Choose the last number. Pick a shape letter, then tap squares to cut your puzzle.</p>',w);
- const pick=h('select'),area=h('div');for(let n=10;n<=100;n+=5)pick.append(h('option',{value:n,textContent:n}));pick.value=25;w.append(h('label',{},'Numbers from 1 to ',pick),area);
- const make=()=>{const n=+pick.value;let cur='a';const cut=Array(n).fill('a'),bar=h('div'),g=h('div',{className:'grid'}),out=h('div');g.style.setProperty('--n',5);
+ const pick=h('input',{type:'number',min:10,max:100,step:5,value:25}),slide=h('input',{type:'range',min:2,max:10,value:5}),size=h('b'),area=h('div');
+ w.append(h('label',{},'Last number (n): ',pick),h('div',{},h('label',{},'Columns: ',slide),' ',size),area);
+ const make=()=>{const n=+pick.value,W=+slide.value;if(!(n>=10&&n<=100&&n%5==0)){area.replaceChildren();size.textContent='';return say('Type a multiple of 5 from 10 to 100.')}
+  const H=Math.ceil(n/W),at=cells(n,W);size.textContent=`${H} rows × ${W} columns`;say('');let cur='a';const cut=Array(W*H).fill('a'),bar=h('div'),g=h('div',{className:'grid'}),out=h('div');g.style.setProperty('--n',W);
   [...'abcdefghijklmnopqrst'.slice(0,Math.min(20,Math.max(5,n/4|0)))].forEach((c,k)=>bar.append(btn(c.toUpperCase(),()=>{cur=c;[...bar.children].forEach((b,i)=>b.className=i==k?'on':'')},k?'':'on')));
-  const paint=()=>[...g.children].forEach((b,i)=>{b.style.background=COL[(cut[i].charCodeAt()-97)%8];b.textContent=num(i,5,1,n/5)+' '+cut[i].toUpperCase()});
-  for(let i=0;i<n;i++)g.append(btn('',()=>{cut[i]=cur;out.replaceChildren();paint()}));paint();
-  const done=()=>{const ids=[...new Set(cut)];if(ids.length<3)return say('Make at least 3 shapes.');for(const id of ids){const all=cut.flatMap((c,i)=>c==id?i:[]),seen=[all[0]];for(const a of seen)all.forEach(j=>{if(!seen.includes(j)&&Math.abs(a%5-j%5)+Math.abs((a/5|0)-(j/5|0))==1)seen.push(j)});if(seen.length<all.length)return say(`Shape ${id.toUpperCase()} is in separate parts. Join it up.`)}
-   const code=cut.join(''),u=location.href.split('#')[0]+'#try='+code,link=h('input',{readOnly:true,value:u,ariaLabel:'Puzzle link',hidden:true,style:'width:100%'});
+  const paint=()=>[...g.children].forEach((b,i)=>{b.style.background=COL[(cut[i].charCodeAt()-97)%8];const v=num(i,W,1,H);b.textContent=v+' '+cut[i].toUpperCase();if(v>n){b.style.visibility='hidden';b.disabled=true}});
+  for(let i=0;i<W*H;i++)g.append(btn('',()=>{cut[i]=cur;out.replaceChildren();paint()}));paint();
+  const done=()=>{const ids=[...new Set(at.map(i=>cut[i]))];if(ids.length<3)return say('Make at least 3 shapes.');for(const id of ids){const all=at.filter(i=>cut[i]==id),seen=[all[0]];for(const a of seen)all.forEach(j=>{if(!seen.includes(j)&&Math.abs(a%W-j%W)+Math.abs((a/W|0)-(j/W|0))==1)seen.push(j)});if(seen.length<all.length)return say(`Shape ${id.toUpperCase()} is in separate parts. Join it up.`)}
+   const code=at.map(i=>cut[i]).join('')+'-'+W,u=location.href.split('#')[0]+'#try='+code,link=h('input',{readOnly:true,value:u,ariaLabel:'Puzzle link',hidden:true,style:'width:100%'});
    out.replaceChildren(btn('Open my puzzle',()=>location.hash='try='+code),btn('Share my puzzle',()=>{link.hidden=false;link.select();const no=()=>say('Copy the link shown below.');navigator.clipboard?navigator.clipboard.writeText(u).then(()=>say('Link copied!'),no):no()}),link);say('Your puzzle is ready!')};
   area.replaceChildren(bar,g,btn('My puzzle is ready',done),btn('Start again',make),out)};
- pick.onchange=make;make()},
+ pick.oninput=slide.oninput=make;make()},
 downloads(){add('<h2>Downloads</h2><p><a class="btn" download href="downloads/chapter.pdf">Chapter PDF</a> <a class="btn" download href="downloads/templates.pdf">Cut-out templates A and B</a></p><h3>Blank 5 by 5 grid</h3><svg viewBox="-1 -1 52 52" style="width:100%;max-width:420px" fill="none" stroke="#1F3F52" stroke-width=".3">'+[...Array(25)].map((_,i)=>`<rect x="${i%5*10}" y="${(i/5|0)*10}" width="10" height="10"/>`).join('')+'</svg>');app.append(btn('Print this page',()=>print()))}};
 app.addEventListener('click',e=>{const b=e.target.closest('.hero button');if(!b)return;[...b.parentNode.children].forEach(c=>{c.classList.remove('hop');if(c.dataset.p==b.dataset.p){c.offsetWidth;c.classList.add('hop')}})});
 function show(){const[p,q]=location.hash.slice(1).split('=');app.replaceChildren();say('');dlg.close();(pages[p]||pages.home)(q);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+p))}
