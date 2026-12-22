@@ -22,5 +22,8 @@ footer{background:var(--navy);color:#fff;text-align:center;padding:16px}
 .drag{touch-action:none;cursor:grab;user-select:none}.scroll{max-height:42vh;overflow:auto;background:var(--panel);border-radius:14px;padding:10px}.grid .hov{box-shadow:inset 0 0 0 4px var(--teal)}
 .ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:9}.ghost div{position:absolute;display:grid;place-items:center;background:#F2C94C;border:2px solid var(--navy);font-weight:700;font-size:.8rem}
 dialog{border:3px solid var(--navy);border-radius:18px;background:var(--cream);color:var(--navy);text-align:center;max-width:92vw}dialog::backdrop{background:#1F3F5288}
-.hero{display:block;width:100%;max-width:440px;margin:0 auto 18px}.hero g{cursor:pointer}.hop{animation:hop .6s}@keyframes hop{50%{transform:translateY(-.5px)}}select{font:inherit;padding:8px}
-@media(prefers-reduced-motion:reduce){.hop{animation:none}}
+.hero{display:grid;grid-template-columns:repeat(10,1fr);max-width:440px;margin:0 auto 18px}
+.hero button{aspect-ratio:1;min-width:0;min-height:0;margin:0;padding:0;border:1px solid #9CB9C7;border-radius:0;font-size:clamp(.65rem,2.8vw,.95rem);font-weight:600}
+.hero .t{border-top:2px solid var(--navy)}.hero .u{border-bottom:2px solid var(--navy)}.hero .l{border-left:2px solid var(--navy)}.hero .r{border-right:2px solid var(--navy)}
+.hero .hop{animation:hop .6s}@keyframes hop{50%{transform:translateY(-12px)}}select{font:inherit;padding:8px}
+@media(prefers-reduced-motion:reduce){.hero .hop{animation:none}}
