@@ -102,3 +102,7 @@ downloads(){add('<h2>Downloads</h2><p><a class="btn" download href="downloads/ch
 app.addEventListener('click',e=>{const b=e.target.closest('.hero button');if(!b)return;[...b.parentNode.children].forEach(c=>{c.classList.remove('hop');if(c.dataset.p==b.dataset.p){c.offsetWidth;c.classList.add('hop')}})});
 function show(){const[p,q]=location.hash.slice(1).split('=');app.replaceChildren();say('');dlg.close();(pages[p]||pages.home)(q);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+p))}
 addEventListener('hashchange',()=>{show();scrollTo(0,0)});show();
+const menu=$('#menu'),nav=$('#nav'),openNav=o=>{nav.classList.toggle('open',o);menu.setAttribute('aria-expanded',o)};
+menu.onclick=()=>openNav(!nav.classList.contains('open'));
+nav.onclick=e=>{if(e.target.closest('a'))openNav(false)};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&nav.classList.contains('open')){openNav(false);menu.focus()}});
