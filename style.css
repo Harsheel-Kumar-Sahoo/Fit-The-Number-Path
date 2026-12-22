@@ -30,3 +30,4 @@ dialog{border:3px solid var(--navy);border-radius:18px;background:var(--cream);c
 #menu{display:none;margin:0;padding:8px;border-radius:12px;line-height:0}
 @media(max-width:700px){header{position:sticky;top:0;z-index:5;flex-wrap:wrap;padding-top:calc(8px + env(safe-area-inset-top))}.brand{font-size:1.7rem}#menu{display:block}
 nav{display:none;width:100%;flex-direction:column;max-height:70vh;overflow:auto}nav.open{display:flex}nav a{border-radius:12px;padding:12px}}
+.grid .gap{background:#FFEB99}
